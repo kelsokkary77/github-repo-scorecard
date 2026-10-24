@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "GitHub Repo Trust Score",
-  "version": "1.0.0",
-  "description": "Shows a quick repo trust score on GitHub repository pages.",
+  "version": "2.0.0",
+  "description": "Shows a repo trust score and risk flags on GitHub repository pages.",
   "host_permissions": [
     "https://github.com/*"
   ],

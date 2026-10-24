@@ -1,37 +1,54 @@
-# GitHub Repo Scorecard (Safari Web Extension)
+# GitHub Repo Scorecard
 
-This repo contains a Safari Web Extension prototype that shows a simple trust score card when you visit a GitHub repository page.
+A browser extension that adds a trust-score card to every GitHub repository page and **shows you exactly why the score is what it is**.
 
-What it does
-- Detects when you are on a GitHub repo page
-- Calls the public GitHub API
-- Generates a quick score from 0 to 10
-- Displays a simple UI card on the page
+## How to install (Chrome / Edge / Brave)
 
-Files
-- `manifest.json` – Safari extension manifest
-- `content.js` – injected logic that computes the score and renders the UI
+1. Download or clone this repo somewhere permanent — the browser reads the files from that folder, so don't move or delete it.
+2. Open `chrome://extensions` (or `edge://extensions`).
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and pick this folder (the one containing `manifest.json`).
+5. Open any repo page, e.g. https://github.com/microsoft/vscode — the card appears at the top of the repo content.
 
-How to run in Safari
-1. Open Xcode.
-2. Create a new project using a Safari Web Extension / Safari App Extension.
-3. Add the files from this repo to the extension target.
-4. Build and run the project.
-5. In Safari, enable the extension in Safari > Settings > Extensions.
-6. Visit a GitHub repository page, such as `https://github.com/microsoft/vscode`.
-7. The trust score card should appear.
+Updating: after you change a file, click the **reload** icon on `chrome://extensions`, then refresh the GitHub page.
 
-Notes
-- This is a heuristic score, not a security audit.
-- It is useful for quick triage, not as definitive proof a repo is safe.
-- You should still inspect the README, issues, activity, and code before running software from a repo.
+## How to install (Safari)
 
-Example score logic
-- +2 if repo owner is an organization
-- +2 if repo has a license
-- +2 if recently updated
-- +1 to +2 based on popularity
-- +1 if issues are enabled
-- minus points if archived or stale
+Safari needs a wrapper app built in Xcode (`xcrun safari-web-extension-converter .`) plus a free Apple ID for signing, and the build expires every 7 days. Chrome is the quicker path.
 
-This project is intended as a starting point for a browser extension you can customize further.
+## What the card shows
+
+- **Score /10 and a verdict** — Likely trustworthy / Use with caution / High risk, avoid / Looks like a copycat.
+- **Why this score** — every check with ✓ or ✗ and the points it earned, e.g. `✗ No published releases 0/1`.
+- **Point deductions** — each problem with its cost, e.g. `− Created less than a month ago 3`.
+- **Rules applied** — caps such as `Archived, no longer maintained: capped at 3`.
+
+## How the score works
+
+The score is transparent arithmetic: **4 base points + up to 5 for the checks below**, minus deductions.
+
+| Check | Points |
+|---|---|
+| License declared | +2 |
+| Code pushed in the last 3 months | +2 (+1 if within a year) |
+| Owned by an organization | +1 |
+| Repo over a year old | +1 |
+| Published releases | +1 |
+| Issues enabled | +1 |
+| 500+ stars | +1 |
+
+Deductions: name imitates a famous repo −4, repo under a month old −3, no pushes for over a year −2, README pipes a download into a shell −2, fork −1. Archived repos are capped at 3, disabled ones at 0.
+
+**9/10 is the maximum on purpose** — nothing gets a perfect score from a heuristic.
+
+Caveats: this is a legitimacy and maintenance signal, not a security audit. It never reads the code, never checks dependencies, and cannot tell you that the tarball you download was built from this repo. Stars equal adoption, not safety.
+
+## Safety
+
+The API calls run inside your browser as `credentials: 'omit'`, so the extension has no access to your GitHub account or cookies. Only GitHub's public API is contacted, and results are cached for 15 minutes (GitHub allows 60 anonymous requests per hour).
+
+## Files
+
+- `manifest.json` — Manifest V3, content script on `github.com/*`
+- `content.js` — scoring, caching and the injected card
+- `scorecard-tests.js` — Node test harness (fixtures, no browser needed): `node scorecard-tests.js`
